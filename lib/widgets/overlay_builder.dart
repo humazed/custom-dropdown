@@ -37,8 +37,19 @@ class _OverlayBuilderState extends State<_OverlayBuilder> {
   }
 
   void hideOverlay() {
-    overlayController.hide();
+    // Defer the hide call to the next frame when the framework is not in persistentCallbacks phase.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _doHide();
+      });
+    } else {
+      _doHide();
+    }
+  }
 
+  void _doHide() {
+    overlayController.hide();
     if (widget.visibility != null) {
       widget.visibility!(false);
     }
